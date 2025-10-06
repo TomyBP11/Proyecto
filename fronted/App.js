@@ -13,17 +13,16 @@ import {
 } from 'react-native';
 import axios from 'axios';
 import User from './User';
+import ListaUsuariosScreen from './ListaUsuariosScreen';
 
 const Stack = createStackNavigator();
 
-//  CONFIGURACIÓN AUTOMÁTICA DE URL
+// CONFIGURACIÓN AUTOMÁTICA DE URL
 const getBaseURL = () => {
   if (Platform.OS === 'web') {
     return 'http://localhost:3001';
   } else {
-    // Para móvil, usa la IP de tu computadora en la red local
-    
-    return 'http://192.168.1.144:3001'; 
+    return 'http://10.186.14.86:3001'; 
   }
 };
 
@@ -196,6 +195,14 @@ function MainApp() {
           options={{ 
             title: 'Mi Perfil',
             headerBackTitle: 'Cerrar sesión'
+          }}
+        />
+        <Stack.Screen 
+          name="ListaUsuarios" 
+          component={ListaUsuariosScreen}
+          options={{ 
+            title: 'Lista de Usuarios',
+            headerBackTitle: 'Volver'
           }}
         />
       </Stack.Navigator>

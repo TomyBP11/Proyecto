@@ -2,20 +2,17 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
 
 export default function User({ route, navigation }) {
-  // Obtener los datos del usuario del login
   const { user } = route.params;
 
+  console.log('Datos del usuario en User:', user); // Para debug
+
   const handleLogout = () => {
-    // SOLUCIÓN PARA WEB Y MÓVIL
     if (Platform.OS === 'web') {
-      // Para WEB - usar confirm nativo del navegador
       const confirmar = window.confirm("¿Estás seguro de que quieres cerrar sesión?");
       if (confirmar) {
-        // Recargar la página para volver al login
         window.location.href = window.location.origin;
       }
     } else {
-      // Para MÓVIL - usar Alert de React Native
       Alert.alert(
         "Cerrar sesión",
         "¿Estás seguro de que quieres cerrar sesión?",
@@ -30,9 +27,14 @@ export default function User({ route, navigation }) {
     }
   };
 
-  // Función para mostrar el tipo de usuario en español
+  // Función corregida para mostrar el tipo de usuario
   const getTipoUsuario = () => {
-    return user.tipo_usuario === 'medico' ? 'Médico' : 'Paciente';
+    console.log('Tipo de usuario recibido:', user.tipo_usuario); // Para debug
+    
+    if (user.tipo_usuario === 'medico') return 'Médico';
+    if (user.tipo_usuario === 'paciente') return 'Paciente';
+    if (user.tipo_usuario) return user.tipo_usuario;
+    return 'No especificado';
   };
 
   return (
@@ -48,7 +50,15 @@ export default function User({ route, navigation }) {
           <Text style={styles.infoText}>• Nombre: {user.nombre}</Text>
           <Text style={styles.infoText}>• Apellido: {user.apellido}</Text>
           <Text style={styles.infoText}>• Correo: {user.correo}</Text>
+          <Text style={styles.infoText}>• ID: {user.id_usuario}</Text>
         </View>
+
+        <TouchableOpacity 
+          style={styles.usersButton}
+          onPress={() => navigation.navigate('ListaUsuarios')}
+        >
+          <Text style={styles.usersButtonText}>Ver Lista de Usuarios</Text>
+        </TouchableOpacity>
 
         <TouchableOpacity 
           style={styles.logoutButton}
@@ -107,7 +117,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f8f9fa',
     padding: 20,
     borderRadius: 12,
-    marginBottom: 30,
+    marginBottom: 20,
   },
   infoTitle: {
     fontSize: 18,
@@ -120,6 +130,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#555',
     marginBottom: 8,
+  },
+  usersButton: {
+    width: '100%',
+    backgroundColor: '#007AFF',
+    padding: 15,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  usersButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   logoutButton: {
     width: '100%',
