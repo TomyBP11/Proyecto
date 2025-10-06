@@ -8,12 +8,26 @@ import {
   View, 
   StyleSheet, 
   TouchableOpacity,
-  Alert 
+  Alert,
+  Platform 
 } from 'react-native';
 import axios from 'axios';
 import User from './User';
 
 const Stack = createStackNavigator();
+
+//  CONFIGURACIÓN AUTOMÁTICA DE URL
+const getBaseURL = () => {
+  if (Platform.OS === 'web') {
+    return 'http://localhost:3001';
+  } else {
+    // Para móvil, usa la IP de tu computadora en la red local
+    
+    return 'http://192.168.1.144:3001'; 
+  }
+};
+
+const API_BASE_URL = getBaseURL();
 
 // Componente de Login
 function LoginScreen({ navigation }) {
@@ -26,7 +40,7 @@ function LoginScreen({ navigation }) {
 
   const handleLogin = async () => {
     try {
-      const response = await axios.post('http://192.168.1.13:3001/api/auth/login', {
+      const response = await axios.post(`${API_BASE_URL}/api/auth/login`, {
         correo,
         contrasena,
       });
@@ -40,14 +54,14 @@ function LoginScreen({ navigation }) {
         Alert.alert('Error', response.data.message);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo conectar con el servidor');
+      Alert.alert('Error', `No se pudo conectar con el servidor. URL: ${API_BASE_URL}`);
       console.error(error);
     }
   };
 
   const handleRegistro = async () => {
     try {
-      const response = await axios.post('http://192.168.1.13:3001/api/auth/registro', {
+      const response = await axios.post(`${API_BASE_URL}/api/auth/registro`, {
         nombre,
         apellido,
         correo,
@@ -68,7 +82,7 @@ function LoginScreen({ navigation }) {
         Alert.alert('Error', response.data.message);
       }
     } catch (error) {
-      Alert.alert('Error', 'No se pudo conectar con el servidor');
+      Alert.alert('Error', `No se pudo conectar con el servidor. URL: ${API_BASE_URL}`);
       console.error(error);
     }
   };
