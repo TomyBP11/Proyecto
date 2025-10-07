@@ -15,7 +15,7 @@ const getBaseURL = () => {
   if (Platform.OS === 'web') {
     return 'http://localhost:3001';
   } else {
-    return 'http://10.159.204.177:3001';
+    return 'http://192.168.56.1:3001';
   }
 };
 

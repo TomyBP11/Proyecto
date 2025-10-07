@@ -1,159 +1,273 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  Platform,
+  SafeAreaView,
+  StatusBar
+} from 'react-native';
 
 export default function User({ route, navigation }) {
-  const { user } = route.params;
+  // Fallbacks seguros por si no llega algo en params
+  const user = route?.params?.user || {
+    id_usuario: '—',
+    nombre: 'Usuario',
+    apellido: 'Invitado',
+    correo: 'sin-correo@ejemplo.com',
+    tipo_usuario: 'paciente'
+  };
 
-  console.log('Datos del usuario en User:', user); // Para debug
+  console.log('Datos del usuario en User:', user);
+  console.log('Tipo de usuario recibido:', user.tipo_usuario);
 
   const handleLogout = () => {
     if (Platform.OS === 'web') {
-      const confirmar = window.confirm("¿Estás seguro de que quieres cerrar sesión?");
-      if (confirmar) {
-        window.location.href = window.location.origin;
-      }
+      const confirmar = window.confirm('¿Estás seguro de que quieres cerrar sesión?');
+      if (confirmar) window.location.href = window.location.origin;
     } else {
-      Alert.alert(
-        "Cerrar sesión",
-        "¿Estás seguro de que quieres cerrar sesión?",
-        [
-          { text: "Cancelar", style: "cancel" },
-          { 
-            text: "Sí, cerrar sesión", 
-            onPress: () => navigation.replace('Login')
-          }
-        ]
-      );
+      Alert.alert('Cerrar sesión', '¿Estás seguro de que quieres cerrar sesión?', [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Sí, cerrar sesión', onPress: () => navigation.replace('Login') }
+      ]);
     }
   };
 
-  // Función corregida para mostrar el tipo de usuario
   const getTipoUsuario = () => {
-    console.log('Tipo de usuario recibido:', user.tipo_usuario); // Para debug
-    
     if (user.tipo_usuario === 'medico') return 'Médico';
     if (user.tipo_usuario === 'paciente') return 'Paciente';
     if (user.tipo_usuario) return user.tipo_usuario;
     return 'No especificado';
   };
 
+  const isMedico = user.tipo_usuario === 'medico';
+  const fullName = `${user.nombre || ''} ${user.apellido || ''}`.trim();
+  const initials =
+    (user.nombre?.[0] || 'U').toUpperCase() + (user.apellido?.[0] || 'I').toUpperCase();
+
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.welcome}>¡Bienvenido!</Text>
-        <Text style={styles.userName}>{user.nombre} {user.apellido}</Text>
-        <Text style={styles.userEmail}>{user.correo}</Text>
-        
-        <View style={styles.infoContainer}>
-          <Text style={styles.infoTitle}>Información del usuario:</Text>
-          <Text style={styles.infoText}>• Rol: {getTipoUsuario()}</Text>
-          <Text style={styles.infoText}>• Nombre: {user.nombre}</Text>
-          <Text style={styles.infoText}>• Apellido: {user.apellido}</Text>
-          <Text style={styles.infoText}>• Correo: {user.correo}</Text>
-          <Text style={styles.infoText}>• ID: {user.id_usuario}</Text>
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="dark-content" />
+      {/* Fondos decorativos */}
+      <View style={styles.bgTop} />
+      <View style={styles.bgBottom} />
+
+      <View style={styles.wrapper}>
+        {/* Encabezado */}
+        <View style={styles.header}>
+          <Text style={styles.brand}>SaludPlus</Text>
+          <Text style={styles.subtitle}>Panel de {isMedico ? 'médico' : 'paciente'}</Text>
         </View>
 
-        <TouchableOpacity 
-          style={styles.usersButton}
-          onPress={() => navigation.navigate('ListaUsuarios')}
-        >
-          <Text style={styles.usersButtonText}>Ver Lista de Usuarios</Text>
-        </TouchableOpacity>
+        {/* Tarjeta de perfil */}
+        <View style={styles.card}>
+          <View style={styles.row}>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{initials}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.name}>{fullName || 'Usuario'}</Text>
+              <Text style={styles.email}>{user.correo}</Text>
+              <View style={styles.roleRow}>
+                <View style={[styles.roleChip, isMedico ? styles.chipMed : styles.chipPac]}>
+                  <Text
+                    style={[
+                      styles.roleText,
+                      isMedico ? styles.chipMedText : styles.chipPacText
+                    ]}
+                  >
+                    {getTipoUsuario()}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          </View>
 
-        <TouchableOpacity 
-          style={styles.logoutButton}
-          onPress={handleLogout}
-        >
-          <Text style={styles.logoutButtonText}>Cerrar sesión</Text>
-        </TouchableOpacity>
+          {/* Bloque de información */}
+          <View style={styles.infoBox}>
+            <Text style={styles.infoTitle}>Información del usuario</Text>
+            <InfoItem label="ID" value={user.id_usuario} />
+            <InfoItem label="Nombre" value={user.nombre} />
+            <InfoItem label="Apellido" value={user.apellido} />
+            <InfoItem label="Correo" value={user.correo} />
+            <InfoItem label="Rol" value={getTipoUsuario()} />
+          </View>
+
+          {/* Acciones */}
+          <View style={styles.actions}>
+            <OutlineButton
+              text="Ver lista de usuarios"
+              onPress={() => navigation.navigate('ListaUsuarios')}
+            />
+            <PrimaryButton text="Cerrar sesión" onPress={handleLogout} />
+          </View>
+        </View>
+
+        <Text style={styles.footer}>© 2025 SaludPlus • Datos protegidos</Text>
       </View>
+    </SafeAreaView>
+  );
+}
+
+/* ---------- Subcomponentes ---------- */
+function InfoItem({ label, value }) {
+  return (
+    <View style={styles.infoItem}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text style={styles.infoValue}>{value ?? '—'}</Text>
     </View>
   );
 }
 
+function PrimaryButton({ text, onPress }) {
+  return (
+    <TouchableOpacity style={styles.primaryBtn} onPress={onPress} activeOpacity={0.88}>
+      <Text style={styles.primaryBtnText}>{text}</Text>
+    </TouchableOpacity>
+  );
+}
+
+function OutlineButton({ text, onPress }) {
+  return (
+    <TouchableOpacity style={styles.outlineBtn} onPress={onPress} activeOpacity={0.88}>
+      <Text style={styles.outlineBtnText}>{text}</Text>
+    </TouchableOpacity>
+  );
+}
+
+/* ---------- Estilos coherentes con App.js (Consultorio 2025) ---------- */
+const COLORS = {
+  bg: '#F6FAFC',
+  mint: '#22C3A6',
+  teal: '#0EA5A8',
+  dark: '#0F172A',
+  text: '#1F2A44',
+  muted: '#6B7A90',
+  white: '#FFFFFF',
+  card: 'rgba(255,255,255,0.85)',
+  glassBorder: 'rgba(255,255,255,0.6)'
+};
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f0f0f5',
-    padding: 20,
+  safe: { flex: 1, backgroundColor: COLORS.bg },
+  bgTop: {
+    position: 'absolute',
+    top: -140,
+    right: -120,
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    backgroundColor: COLORS.mint,
+    opacity: 0.18
   },
+  bgBottom: {
+    position: 'absolute',
+    bottom: -160,
+    left: -140,
+    width: 380,
+    height: 380,
+    borderRadius: 190,
+    backgroundColor: COLORS.teal,
+    opacity: 0.15
+  },
+  wrapper: { flex: 1, paddingHorizontal: 24, paddingTop: 8 },
+
+  header: { alignItems: 'center', marginBottom: 16 },
+  brand: { fontSize: 20, fontWeight: '800', color: COLORS.text },
+  subtitle: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
+
   card: {
     width: '100%',
-    maxWidth: 400,
-    padding: 25,
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 3,
-    alignItems: 'center',
+    alignSelf: 'center',
+    maxWidth: 480,
+    padding: 22,
+    borderRadius: 22,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder,
+    shadowColor: COLORS.dark,
+    shadowOpacity: 0.1,
+    shadowOffset: { width: 0, height: 14 },
+    shadowRadius: 24,
+    elevation: 6
   },
-  welcome: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 10,
-    textAlign: 'center',
+  row: { flexDirection: 'row', gap: 16, marginBottom: 14 },
+  avatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    backgroundColor: '#E8FFFA',
+    borderWidth: 1,
+    borderColor: '#C8F3EA',
+    justifyContent: 'center',
+    alignItems: 'center'
   },
-  userName: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#007AFF',
-    marginBottom: 5,
-    textAlign: 'center',
+  avatarText: { fontSize: 22, fontWeight: '800', color: COLORS.teal },
+  name: { fontSize: 20, fontWeight: '800', color: COLORS.text },
+  email: { fontSize: 13, color: COLORS.muted, marginTop: 2 },
+  roleRow: { marginTop: 8, flexDirection: 'row' },
+  roleChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    alignSelf: 'flex-start'
   },
-  userEmail: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 30,
-    textAlign: 'center',
-  },
-  infoContainer: {
-    width: '100%',
-    backgroundColor: '#f8f9fa',
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 20,
+  chipMed: { backgroundColor: '#E6FFFA' },
+  chipPac: { backgroundColor: '#EEF7FF' },
+  roleText: { fontWeight: '700' },
+  chipMedText: { color: COLORS.teal },
+  chipPacText: { color: '#2563EB' },
+
+  infoBox: {
+    backgroundColor: COLORS.white,
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#E6ECF2',
+    marginTop: 10
   },
   infoTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 15,
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.text,
+    marginBottom: 10
+  },
+  infoItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 8
+  },
+  infoLabel: { color: COLORS.muted, fontSize: 13 },
+  infoValue: { color: COLORS.text, fontSize: 14, fontWeight: '600' },
+
+  actions: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  outlineBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: COLORS.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.white
+  },
+  outlineBtnText: { color: COLORS.teal, fontSize: 15, fontWeight: '800' },
+  primaryBtn: {
+    flex: 1,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: COLORS.teal,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  primaryBtnText: { color: COLORS.white, fontSize: 15, fontWeight: '800' },
+
+  footer: {
     textAlign: 'center',
-  },
-  infoText: {
-    fontSize: 16,
-    color: '#555',
-    marginBottom: 8,
-  },
-  usersButton: {
-    width: '100%',
-    backgroundColor: '#007AFF',
-    padding: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-    marginBottom: 15,
-  },
-  usersButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  logoutButton: {
-    width: '100%',
-    backgroundColor: '#FF3B30',
-    padding: 15,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  logoutButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
+    marginTop: 18,
+    color: COLORS.muted,
+    fontSize: 12
+  }
 });
