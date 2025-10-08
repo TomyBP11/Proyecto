@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     height: 52, borderRadius: 16, backgroundColor: COLORS.teal,
     justifyContent: 'center', alignItems: 'center', marginTop: 8
   },
-  primaryBtnText: { color: COLORS.white, fontSize: 16, fontWeight: '700', letterSpacing: 0.3 },
+  primaryBtnText: { color: COLORS.white, fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
 
   switchButton: { alignSelf: 'center', paddingVertical: 14 },
   switchText: { color: COLORS.teal, fontSize: 14, fontWeight: '700' },

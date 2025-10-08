@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
   roleRow: { marginTop: 8, flexDirection: 'row' },
   roleChip: {
     paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingVertical: 5,
     borderRadius: 999,
     alignSelf: 'flex-start'
   },
